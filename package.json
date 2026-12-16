@@ -7,6 +7,10 @@
     "sync": "bash scripts/sync-local.sh"
   },
   "devDependencies": {
-    "@11ty/eleventy": "^2.0.1"
+    "@11ty/eleventy": "^2.0.1",
+    "@fontsource-variable/literata": "^5.3.1",
+    "@fontsource/courier-prime": "^5.3.1",
+    "@fontsource/young-serif": "^5.3.1",
+    "sharp": "^0.35.6"
   }
 }

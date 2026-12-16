@@ -1,0 +1,55 @@
+{#
+  Peças repetidas em mais de uma página.
+  Uso: {% import "macros.njk" as pecas %} … {{ pecas.foto("/img/x.jpg", "descrição", "50vw") }}
+#}
+
+{# Foto responsiva: o navegador escolhe a versão conforme "tamanhos" (atributo sizes).
+   urgente = true para a foto que já aparece ao abrir a página. #}
+{% macro foto(src, alt, tamanhos, urgente) %}
+{%- set f = src | foto -%}
+<img src="{{ f.media | url }}" srcset="{{ f.srcset }}" sizes="{{ tamanhos }}" width="{{ f.w }}" height="{{ f.h }}" alt="{{ alt }}"{% if urgente %} fetchpriority="high"{% else %} loading="lazy"{% endif %}>
+{%- endmacro %}
+
+{# Círculo feito com lápis dermatográfico, a marca de "este aqui" nas folhas de
+   contato. O traço estica junto com o quadro, mas a espessura não muda. #}
+{% macro lapis() %}
+<svg class="lapis" viewBox="0 0 100 66" preserveAspectRatio="none" aria-hidden="true"><path d="M61 5C34 0 7 9 4 31c-3 22 22 32 48 31 27-1 46-14 44-34C94 9 66 1 38 6"/></svg>
+{%- endmacro %}
+
+{# Um quadro do filme, com o título embaixo.
+   Sem foto, o quadro mostra a primeira frase do texto. #}
+{% macro quadro(artigo, tamanhos) %}
+<a class="quadro" href="{{ artigo.url | url }}" data-slug="{{ artigo.fileSlug }}" data-temas="{{ (artigo.data.themes or []) | join('|') }}">
+  <span class="quadro-foto">
+    {% if artigo.data.hero_image %}{{ foto(artigo.data.hero_image, "", tamanhos) }}{% else %}<span class="quadro-frase">{{ artigo.data.lead }}</span>{% endif %}
+    {{ lapis() }}
+  </span>
+  <span class="quadro-borda"><span>{{ artigo.data.frameNumber }}</span><time datetime="{{ artigo.date | dateISO }}">{{ artigo.date | dateFormattedPT }}</time></span>
+  <span class="quadro-titulo">{{ artigo.data.title }}</span>
+</a>
+{%- endmacro %}
+
+{# Botões de tema. O js/site.js liga os botões à lista de id "alvo". #}
+{% macro filtros(temas, alvo) %}
+<div class="filtros" data-alvo="{{ alvo }}" role="group" aria-label="Filtrar por tema">
+  <button type="button" data-tema="" aria-pressed="true">todos</button>
+  {% for t in temas %}<button type="button" data-tema="{{ t.nome }}" aria-pressed="false">{{ t.nome }} <small>{{ t.total }}</small></button>
+  {% endfor %}
+</div>
+{%- endmacro %}
+
+{# Visualizador de fotos em tela cheia, controlado pelo js/site.js #}
+{% macro visor() %}
+<dialog class="visor" id="visor" aria-label="Foto ampliada">
+  <img id="visor-foto" alt="">
+  <div class="visor-barra">
+    <p><span id="visor-titulo"></span> <a id="visor-link" href="#">ler o texto</a></p>
+    <div class="visor-botoes">
+      <button type="button" id="visor-antes" aria-label="foto anterior">←</button>
+      <span id="visor-conta"></span>
+      <button type="button" id="visor-depois" aria-label="próxima foto">→</button>
+      <button type="button" id="visor-fechar">fechar</button>
+    </div>
+  </div>
+</dialog>
+{%- endmacro %}

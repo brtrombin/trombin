@@ -13,7 +13,7 @@ aperture: ""
 speed: ""
 author_note: ""
 themes:
-  - "cronica"
+  - "crônica"
   - "cotidiano"
   - "reflexão"
   - "memória"

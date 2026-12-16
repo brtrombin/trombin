@@ -6,7 +6,7 @@ type: leitura
 lead: "Quando escrevi sobre rios que somem de vista,"
 substack_url: "https://naocabe.substack.com/p/menevizinho"
 location: ""
-hero_image: "/img/menevizinho.jpg"
+hero_image: ""
 camera: ""
 film: ""
 aperture: ""

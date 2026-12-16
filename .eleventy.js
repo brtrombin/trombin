@@ -4,15 +4,37 @@
 // (.njk), a collection "articles" e as pastas de entrada/saída.
 // Build: npm run build → gera _site/   |   Dev: npm run serve
 
+const fotos = require("./lib/fotos.js");
+
 const MONTHS_PT_SHORT = ["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
 const MONTHS_PT_LONG  = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
 
 module.exports = function(eleventyConfig) {
 
-  // ── Passthrough ──────────────────────────────────────────────────────────
+  // ── Arquivos estáticos ───────────────────────────────────────────────────
   // Copiados para _site/ como estão. CNAME = domínio próprio no GitHub Pages.
-  eleventyConfig.addPassthroughCopy("img");
   eleventyConfig.addPassthroughCopy("CNAME");
+  eleventyConfig.addPassthroughCopy("css");
+  eleventyConfig.addPassthroughCopy("js");
+  eleventyConfig.addPassthroughCopy("favicon.svg");
+
+  // As fontes saem do próprio site, sem depender do Google Fonts
+  const FONTES = {
+    "@fontsource/young-serif/files/young-serif-latin-400-normal.woff2": "titulo.woff2",
+    "@fontsource-variable/literata/files/literata-latin-wght-normal.woff2": "texto.woff2",
+    "@fontsource-variable/literata/files/literata-latin-wght-italic.woff2": "texto-italico.woff2",
+    "@fontsource/courier-prime/files/courier-prime-latin-400-normal.woff2": "maquina.woff2",
+    "@fontsource/courier-prime/files/courier-prime-latin-700-normal.woff2": "maquina-negrito.woff2",
+  };
+  for (const [origem, nome] of Object.entries(FONTES)) {
+    eleventyConfig.addPassthroughCopy({ [`node_modules/${origem}`]: `fontes/${nome}` });
+  }
+
+  // Fotos: img/ guarda os originais; o que vai ao ar são as versões reduzidas
+  // e sem metadados que lib/fotos.js gera antes de cada build.
+  eleventyConfig.on("eleventy.before", () => fotos.preparar());
+  eleventyConfig.addPassthroughCopy({ [fotos.DESTINO]: "img" });
+  eleventyConfig.addWatchTarget("./img/");
 
   // ── Filters ──────────────────────────────────────────────────────────────
   // Uso nos templates: {{ valor | nomeDoFiltro }}.
@@ -40,60 +62,55 @@ module.exports = function(eleventyConfig) {
     return `${y} ${m} ${day}`;
   });
 
-  // "POA RS" — tudo antes do " · " no campo location
-  eleventyConfig.addFilter("locShort", (loc) => {
-    if (!loc) return "";
-    return loc.split(" · ")[0];
-  });
+  // "2025-02-10" — para <time datetime> e sitemap
+  eleventyConfig.addFilter("dateISO", (date) => new Date(date).toISOString().slice(0, 10));
 
-  // "2025 02" — ano e mês do dateStamp
-  eleventyConfig.addFilter("dateYM", (date) => {
-    const d = new Date(date);
-    const y = d.getUTCFullYear();
-    const m = String(d.getUTCMonth() + 1).padStart(2, "0");
-    return `${y} ${m}`;
-  });
+  // {w, h, grande, media, srcset} de uma foto de img/ (ver lib/fotos.js)
+  eleventyConfig.addFilter("foto", (src) => fotos.dados(src));
 
-  // temas únicos de todos os artigos, ordenados alfabeticamente
-  eleventyConfig.addFilter("uniqueThemes", (articles) => {
-    const seen = new Set();
-    for (const a of (articles || [])) {
-      for (const t of (a.data.themes || [])) seen.add(t);
+  // Temas que servem de filtro, do mais usado ao menos usado: [{ nome, total }].
+  // Ficam de fora os que só um ou dois textos têm e os que quase todos têm
+  // (filtrar por eles não separa nada).
+  eleventyConfig.addFilter("temasUteis", (articles) => {
+    const total = new Map();
+    for (const a of articles || []) {
+      for (const t of a.data.themes || []) total.set(t, (total.get(t) || 0) + 1);
     }
-    return [...seen].sort((a, b) => a.localeCompare(b, "pt"));
+    return [...total.entries()]
+      .filter(([, n]) => n >= 3 && n < articles.length * 0.8)
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "pt"))
+      .map(([nome, n]) => ({ nome, total: n }));
   });
 
-  // divide um array em grupos de N itens — usado na home para montar
-  // as tiras de 4 frames: [a,b,c,d,e] | chunk(4) → [[a,b,c,d],[e]]
-  eleventyConfig.addFilter("chunk", (arr, size) => {
-    const chunks = [];
-    for (let i = 0; i < arr.length; i += size) {
-      chunks.push(arr.slice(i, i + size));
-    }
-    return chunks;
+  // A chamada (lead) importada do Substack costuma ser a primeira frase do
+  // próprio texto. Devolve true nesse caso, para ela não aparecer duas vezes.
+  eleventyConfig.addFilter("abreCom", (content, lead) => {
+    const limpar = (t) => (t || "").replace(/<[^>]+>/g, " ").replace(/&[a-z#0-9]+;/gi, " ")
+      .toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+    const inicio = limpar(lead).slice(0, 40).trim();
+    return !!inicio && limpar(content).slice(0, 400).includes(inicio);
   });
 
-  // descarta os N primeiros itens
-  eleventyConfig.addFilter("skip", (arr, n) => (arr || []).slice(n));
+  // só os textos que têm foto de capa (os que aparecem na galeria)
+  eleventyConfig.addFilter("comFoto", (articles) => (articles || []).filter((a) => a.data.hero_image));
+
+  // os N primeiros itens
+  eleventyConfig.addFilter("primeiros", (arr, n) => (arr || []).slice(0, n));
 
   // ── Collections ──────────────────────────────────────────────────────────
 
-  // "articles" = todos os .md de /articles (a tag vem de articles/articles.json),
+  // "articles" = todos os .md de /articles (a tag vem de articles/articles.11tydata.js),
   // menos os rascunhos (draft: true). Além de ordenar, grava em cada artigo
-  // dados que os templates usam: frameNumber, colorClass, prevArticle, nextArticle.
+  // dados que os templates usam: frameNumber, prevArticle, nextArticle.
   eleventyConfig.addCollection("articles", function(collection) {
     // ordem decrescente: mais recente primeiro
     const articles = collection.getFilteredByTag("articles")
       .filter(a => !a.data.draft)
       .sort((a, b) => b.date - a.date);
 
-    // classes de degradê (definidas no CSS da home) para frames sem foto
-    const colors = ["c1","c2","c3","c4","c5","c6","c7","c8"];
-
     articles.forEach((article, i) => {
       // 001 = mais antigo, N = mais recente
       article.data.frameNumber = String(articles.length - i).padStart(3, "0");
-      article.data.colorClass  = colors[i % 8];
       // prev = texto mais antigo, next = texto mais recente
       article.data.prevArticle = articles[i + 1] || null;
       article.data.nextArticle = articles[i - 1] || null;
@@ -108,16 +125,18 @@ module.exports = function(eleventyConfig) {
   const pathPrefix = process.env.ELEVENTY_PATH_PREFIX || "/";
   const siteBase   = pathPrefix.replace(/\/$/, ""); // remove a barra final
   eleventyConfig.addGlobalData("siteBase", siteBase);
+  eleventyConfig.addGlobalData("siteUrl", "https://trombin.com.br");
+  eleventyConfig.addGlobalData("anoAtual", new Date().getUTCFullYear());
 
   return {
     pathPrefix,                      // base do filtro | url nos templates
     templateFormats: ["njk", "md"],
-    markdownTemplateEngine: "njk",   // permite {{ }} e {% %} dentro dos .md
+    markdownTemplateEngine: false,   // {{ }} num texto é texto: não quebra o build
     htmlTemplateEngine: "njk",
     dir: {
       input: ".",
       output: "_site",
-      includes: "_includes",         // nav.njk
+      includes: "_includes",         // base.njk (a moldura de todas as páginas)
       layouts: "_includes",          // article.njk, ensaio.njk
     },
   };

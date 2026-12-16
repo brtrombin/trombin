@@ -1,0 +1,12 @@
+---
+permalink: /sitemap.xml
+---
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<url><loc>{{ siteUrl }}/</loc></url>
+<url><loc>{{ siteUrl }}/galeria.html</loc></url>
+<url><loc>{{ siteUrl }}/sobre/</loc></url>
+{%- for a in collections.articles %}
+<url><loc>{{ siteUrl }}{{ a.url }}</loc><lastmod>{{ a.date | dateISO }}</lastmod></url>
+{%- endfor %}
+</urlset>

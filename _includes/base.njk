@@ -1,0 +1,62 @@
+{#
+  Moldura de todas as páginas: <head>, menu e rodapé.
+
+  Cada página faz {% extends "base.njk" %} e preenche os blocos:
+    conteudo  → o miolo da página
+    classe    → classe do <body> (opcional)
+  E pode definir antes, com {% set %}:
+    tituloPagina, descricao, capa (caminho em /img), navActive
+  O visual fica em css/site.css e o comportamento em js/site.js.
+#}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+{% set nomeCompleto = (tituloPagina + " · br.trombin") if tituloPagina else "br.trombin · textos e fotografias" %}
+{% set resumo = descricao or "Textos e fotografias de Bruno Trombin, de Porto Alegre." %}
+<title>{{ nomeCompleto }}</title>
+<meta name="description" content="{{ resumo }}">
+<link rel="canonical" href="{{ siteUrl }}{{ page.url }}">
+{# cartão que aparece quando o link é compartilhado #}
+<meta property="og:site_name" content="br.trombin">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:type" content="{{ 'article' if frameNumber else 'website' }}">
+<meta property="og:title" content="{{ tituloPagina or 'br.trombin' }}">
+<meta property="og:description" content="{{ resumo }}">
+<meta property="og:url" content="{{ siteUrl }}{{ page.url }}">
+{% if capa %}<meta property="og:image" content="{{ siteUrl }}{{ capa }}">
+<meta name="twitter:card" content="summary_large_image">{% endif %}
+<meta name="theme-color" content="#e6eae1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14231a" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="{{ '/favicon.svg' | url }}" type="image/svg+xml">
+<link rel="preload" href="{{ '/fontes/titulo.woff2' | url }}" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{ '/css/site.css' | url }}">
+<script src="{{ '/js/site.js' | url }}" type="module"></script>
+</head>
+<body class="{% block classe %}{% endblock %}">
+<a class="pular" href="#conteudo">pular para o conteúdo</a>
+
+<header class="topo">
+  <a href="{{ '/' | url }}" class="marca" aria-label="br.trombin, página inicial">br.trombin</a>
+  <nav aria-label="Navegação principal">
+    <a href="{{ '/#contato' | url }}"{% if navActive == "textos" %} aria-current="page"{% endif %}>textos</a>
+    <a href="{{ '/galeria.html' | url }}"{% if navActive == "galeria" %} aria-current="page"{% endif %}>galeria</a>
+    <a href="{{ '/sobre/' | url }}"{% if navActive == "sobre" %} aria-current="page"{% endif %}>sobre</a>
+  </nav>
+</header>
+
+<main id="conteudo">
+{% block conteudo %}{% endblock %}
+</main>
+
+<footer class="rodape">
+  <p class="rodape-chamada">Os textos também saem por e-mail, na newsletter <a href="https://naocabe.substack.com" target="_blank" rel="noopener">Não Cabia</a>.</p>
+  <div class="rodape-linha">
+    <span>Porto Alegre RS, 2024–{{ anoAtual }}</span>
+    <a href="https://www.instagram.com/brtrombin" target="_blank" rel="noopener">Instagram</a>
+    <a href="mailto:bruno@trombin.com.br">bruno@trombin.com.br</a>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,3 +1,6 @@
 node_modules/
 _site/
 .venv-sync/
+
+# fotos reduzidas geradas no build (lib/fotos.js)
+.cache

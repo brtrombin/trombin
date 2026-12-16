@@ -1,0 +1,7 @@
+{# Texto anterior (mais antigo) e próximo (mais recente), como dois quadros do filme #}
+{% if prevArticle or nextArticle %}
+<nav class="vizinhos" aria-label="Outros textos">
+  {% if nextArticle %}<div><p>mais recente</p><div class="tira tira-unica">{{ pecas.quadro(nextArticle, "(max-width: 800px) 46vw, 340px") }}</div></div>{% endif %}
+  {% if prevArticle %}<div><p>mais antigo</p><div class="tira tira-unica">{{ pecas.quadro(prevArticle, "(max-width: 800px) 46vw, 340px") }}</div></div>{% endif %}
+</nav>
+{% endif %}

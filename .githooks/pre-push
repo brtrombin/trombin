@@ -1,0 +1,6 @@
+#!/bin/sh
+# Fotos sem localização GPS (ver scripts/sem-gps.js).
+# O PATH extra é para programas com janela, que não enxergam o node do Homebrew.
+# Sem node a conferência não roda, e então o git para aqui em vez de deixar passar.
+PATH="$PATH:/opt/homebrew/bin:/usr/local/bin"
+exec node scripts/sem-gps.js push "$@"

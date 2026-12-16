@@ -1,0 +1,22 @@
+# Confere se entrou alguma foto com localização GPS.
+#
+# No Mac os hooks de .githooks/ já tiram o GPS antes do envio. Este aviso cobre
+# o que não passa por eles, como uma foto enviada pela página do GitHub. Se
+# falhar, o GitHub manda um e-mail; o deploy não para, porque o site publica
+# as fotos sem metadados de qualquer forma.
+name: Fotos sem GPS
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: node scripts/sem-gps.js verificar

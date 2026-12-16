@@ -4,7 +4,8 @@
   "scripts": {
     "build": "eleventy",
     "serve": "eleventy --serve",
-    "sync": "bash scripts/sync-local.sh"
+    "sync": "bash scripts/sync-local.sh",
+    "prepare": "git config core.hooksPath .githooks || true"
   },
   "devDependencies": {
     "@11ty/eleventy": "^2.0.1",

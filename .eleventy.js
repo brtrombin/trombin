@@ -91,6 +91,30 @@ module.exports = function(eleventyConfig) {
     return !!inicio && limpar(content).slice(0, 400).includes(inicio);
   });
 
+  // Os primeiros versos (ou frases) de um texto, em linhas sem HTML: ocupam na
+  // página inicial o lugar da foto, quando o texto não tem uma que sirva a ele.
+  eleventyConfig.addFilter("abertura", (content) => {
+    const MAX_LINHAS = 7, MAX_LETRAS = 260;
+    const ENTIDADES = { amp: "&", lt: "<", gt: ">", quot: '"', nbsp: " " };
+    const paragrafos = (content || "").match(/<p>[\s\S]*?<\/p>/g) || [];
+    const linhas = paragrafos.flatMap((p) => p.split(/<br\s*\/?>/))
+      .map((l) => l.replace(/<[^>]+>/g, "")
+        .replace(/&(\w+);/g, (tudo, nome) => ENTIDADES[nome] || tudo)
+        .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(n))
+        .replace(/\s+/g, " ").trim())
+      .filter(Boolean);
+    const saida = [];
+    let letras = 0;
+    for (const linha of linhas) {
+      const cabe = letras + linha.length <= MAX_LETRAS;
+      if (saida.length === MAX_LINHAS || (saida.length && !cabe)) break;
+      // só a primeira pode ser cortada, e entre palavras
+      saida.push(cabe ? linha : linha.slice(0, MAX_LETRAS).replace(/[\s,;:.]*\s\S*$/, "") + "…");
+      letras += linha.length;
+    }
+    return saida;
+  });
+
   // só os textos que têm foto de capa (os que aparecem na galeria)
   eleventyConfig.addFilter("comFoto", (articles) => (articles || []).filter((a) => a.data.hero_image));
 

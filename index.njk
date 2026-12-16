@@ -7,6 +7,7 @@ permalink: /
     1. ampliação: um texto recente em destaque, com a tira dos cinco últimos
        embaixo. Escolher um quadro da tira troca a ampliação (js/site.js);
        sem JavaScript, cada quadro é um link comum para o texto.
+       Texto sem foto mostra os primeiros versos no lugar dela.
     2. folha de contato: todos os textos, com filtro por tema. Os textos já
        lidos aparecem circulados a lápis (lembrado só no navegador de quem lê).
 
@@ -15,7 +16,8 @@ permalink: /
 {% extends "base.njk" %}
 {% import "macros.njk" as pecas %}
 {% set navActive = "textos" %}
-{% set capa = collections.articles[0].data.hero_image %}
+{# imagem do compartilhamento: a foto mais recente #}
+{% set capa = (collections.articles | comFoto)[0].data.hero_image %}
 
 {% block conteudo %}
 <h1 class="so-leitor">br.trombin: textos e fotografias de Bruno Trombin</h1>
@@ -26,10 +28,12 @@ permalink: /
   <article class="ampliacao" id="ampliacao-{{ loop.index0 }}"{% if not loop.first %} hidden{% endif %}>
     {% if a.data.hero_image %}
     <a class="copia" href="{{ a.url | url }}" tabindex="-1" aria-hidden="true">{{ pecas.foto(a.data.hero_image, "", "(max-width: 800px) 92vw, 50vw", loop.first) }}</a>
+    {% else %}
+    <a class="abertura" href="{{ a.url | url }}" tabindex="-1" aria-hidden="true">{% for verso in a.templateContent | abertura %}<span>{{ verso }}</span>{% endfor %}</a>
     {% endif %}
     <div class="ampliacao-texto">
       <h2><a href="{{ a.url | url }}">{{ a.data.title }}</a></h2>
-      {% if a.data.lead %}<p>{{ a.data.lead }}</p>{% endif %}
+      {% if a.data.lead and (a.data.hero_image or not (a.templateContent | abreCom(a.data.lead))) %}<p>{{ a.data.lead }}</p>{% endif %}
       <a class="abrir" href="{{ a.url | url }}">{{ "ver o ensaio" if a.data.type == "ensaio" else "ler o texto" }}</a>
     </div>
   </article>

@@ -4,3 +4,6 @@ _site/
 
 # fotos reduzidas geradas no build (lib/fotos.js)
 .cache
+
+# arquivos do Finder
+.DS_Store

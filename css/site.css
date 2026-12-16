@@ -1,0 +1,275 @@
+/* Visual do site inteiro: uma mesa de luz.
+
+   A página é o vidro claro da mesa; os textos são quadros de filme em cima
+   dele; o azul é o lápis dermatográfico que marca a foto escolhida. No modo
+   escuro do aparelho a mesa está apagada e o fundo vira verde-garrafa.
+
+   Ordem: fontes · cores · base · topo e rodapé · filme · início · folha ·
+   galeria · textos · visor · telas menores · movimento */
+
+/* ══ FONTES ═══════════════════════════════════════════════════════════════
+   Young Serif: títulos. Literata: leitura longa. Courier Prime: tudo o que
+   numa folha de contato seria batido à máquina (datas, números, etiquetas). */
+@font-face { font-family: "Young Serif"; src: url("../fontes/titulo.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Literata"; src: url("../fontes/texto.woff2") format("woff2"); font-weight: 200 900; font-display: swap; }
+@font-face { font-family: "Literata"; src: url("../fontes/texto-italico.woff2") format("woff2"); font-weight: 200 900; font-style: italic; font-display: swap; }
+@font-face { font-family: "Courier Prime"; src: url("../fontes/maquina.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Courier Prime"; src: url("../fontes/maquina-negrito.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+
+/* ══ CORES ════════════════════════════════════════════════════════════════
+   Todo par texto/fundo daqui passa de 4.5:1 (WCAG AA). */
+:root {
+  color-scheme: light dark;
+  --mesa: #e6eae1;      /* vidro aceso */
+  --papel: #fbfcf8;     /* borda branca das cópias */
+  --tinta: #16241b;
+  --tinta-2: #47574b;   /* datas, notas */
+  --linha: #bcc6b8;
+  --lapis: #2b33d1;     /* azul luminoso: marcas, links, foco */
+  --furo: #e6eae1;      /* perfurações: a luz da mesa passando */
+  --filme: #14110d;     /* base do filme, igual nos dois modos */
+  --rebate: #ffa23a;    /* números impressos na borda do filme */
+  --milho: #e9b949;     /* rodapé */
+
+  --titulo: "Young Serif", Georgia, serif;
+  --texto: "Literata", Georgia, serif;
+  --maquina: "Courier Prime", "Courier New", monospace;
+
+  --margem: clamp(1.1rem, 4vw, 4rem); /* lateral da página */
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --mesa: #14231a;
+    --furo: #4d6655;
+    --tinta: #e9ede2;
+    --tinta-2: #a9b8aa;
+    --linha: #35493c;
+    --lapis: #a3aaff;
+  }
+}
+/* ensaios fotográficos: escuro sempre, seja qual for o modo do aparelho */
+.sala-escura {
+  color-scheme: dark;
+  --mesa: #14110d;
+  --furo: #4a443a;
+  --tinta: #f0eee8;
+  --tinta-2: #b3aea3;
+  --linha: #3a352d;
+  --lapis: #a3aaff;
+  --papel: #14110d;     /* sem borda branca: só a foto */
+}
+
+/* ══ BASE ═════════════════════════════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  background: var(--mesa);
+  color: var(--tinta);
+  font: 1.125rem/1.6 var(--texto);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+main { flex: 1; }
+img { display: block; max-width: 100%; height: auto; }
+a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px; }
+a:hover { color: var(--lapis); }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+h1, h2, h3 { font-family: var(--titulo); font-weight: 400; line-height: 1.04; letter-spacing: -.015em; text-wrap: balance; overflow-wrap: break-word; }
+:focus-visible { outline: 3px solid var(--lapis); outline-offset: 3px; }
+
+/* visível só para leitores de tela */
+.so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+/* atalho de teclado: aparece ao receber foco */
+.pular { position: absolute; left: -999px; }
+.pular:focus { left: var(--margem); top: .5rem; z-index: 10; background: var(--lapis); color: var(--mesa); padding: .5rem 1rem; }
+
+/* ══ TOPO E RODAPÉ ════════════════════════════════════════════════════════ */
+.topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: 2rem;
+  padding: .9rem var(--margem);
+}
+.marca { font: 1.45rem/44px var(--titulo); letter-spacing: -.02em; text-decoration: none; }
+.topo nav { display: flex; gap: 1.6rem; }
+.topo nav a { font: 1rem/44px var(--maquina); text-decoration: none; }
+.topo nav a:hover { text-decoration: underline; }
+/* página atual: sublinhada a lápis */
+.topo nav a[aria-current] { text-decoration: underline; text-decoration-color: var(--lapis); text-decoration-thickness: 3px; }
+
+.rodape { background: var(--milho); color: #16241b; padding: clamp(2.2rem, 5vw, 4rem) var(--margem) 1.6rem; margin-top: clamp(4rem, 9vw, 8rem); }
+.rodape a:hover { color: #2329a8; }
+.rodape-chamada { font: clamp(1.5rem, 3.2vw, 2.6rem)/1.15 var(--titulo); letter-spacing: -.01em; max-width: 24ch; text-wrap: balance; }
+.rodape-linha { display: flex; flex-wrap: wrap; gap: .2rem 2rem; margin-top: 2.4rem; font: 1rem/2 var(--maquina); }
+
+/* ══ FILME ════════════════════════════════════════════════════════════════
+   .tira é uma linha de quadros; as perfurações são um degradê repetido. */
+.tira {
+  --furos: repeating-linear-gradient(90deg, transparent 0 8px, var(--furo) 8px 18px, transparent 18px 26px);
+  background: var(--furos) 0 7px / auto 9px repeat-x, var(--furos) 0 calc(100% - 7px) / auto 9px repeat-x, var(--filme);
+  padding: 24px 10px;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+.quadro { display: block; color: #f0eee8; text-decoration: none; min-width: 0; }
+.quadro:hover { color: #f0eee8; }
+.quadro-foto { display: block; position: relative; aspect-ratio: 3 / 2; background: #2a2620; }
+.quadro-foto img { width: 100%; height: 100%; object-fit: cover; }
+/* texto sem foto: a primeira frase ocupa o quadro */
+.quadro-frase { position: absolute; inset: 0; padding: .6rem .7rem; overflow: hidden; background: var(--milho); color: #16241b; font: .88rem/1.3 var(--maquina); }
+/* número e data impressos na borda do filme */
+.quadro-borda { display: flex; justify-content: space-between; gap: .5rem; padding-top: .35rem; font: .8rem/1.3 var(--maquina); color: var(--rebate); white-space: nowrap; }
+.quadro-titulo { display: block; padding: .1rem 0 .2rem; font: .95rem/1.3 var(--texto); }
+.quadro:hover .quadro-titulo { text-decoration: underline; }
+
+/* o traço: escondido até o quadro ser apontado, escolhido ou lido. Aparece da
+   esquerda para a direita, como se estivesse sendo riscado. */
+.lapis {
+  position: absolute; inset: -7% -4%; width: 108%; height: 114%;
+  pointer-events: none; z-index: 1; overflow: visible;
+  clip-path: inset(-10px 105% -10px -10px);
+}
+.lapis path { fill: none; stroke: #8f97ff; stroke-width: 5; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.quadro:is(:hover, :focus-visible, .escolhido, .lido) .lapis { clip-path: inset(-10px); transition: clip-path .4s ease-out; }
+
+/* cópia fotográfica: papel com borda branca */
+.copia { display: block; background: var(--papel); padding: clamp(6px, .8vw, 12px); box-shadow: 0 1px 2px rgb(0 0 0 / .18), 0 10px 28px -14px rgb(0 0 0 / .4); }
+.sala-escura .copia { padding: 0; box-shadow: none; }
+
+/* ══ INÍCIO ═══════════════════════════════════════════════════════════════ */
+.ampliacao {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(1.5rem, 5vw, 5rem);
+  align-items: center;
+  min-height: min(66vh, 640px); /* a tira não pula ao trocar de texto */
+  padding: .5rem var(--margem) 2.2rem;
+}
+.ampliacao .copia { justify-self: end; width: fit-content; }
+.ampliacao .copia img { width: auto; max-height: min(60vh, 590px); }
+.ampliacao h2 { font-size: clamp(2.5rem, 5.6vw, 5.4rem); }
+.ampliacao h2 a { text-decoration: none; }
+.ampliacao p { margin-top: 1.4rem; max-width: 38ch; font-size: 1.2rem; color: var(--tinta-2); }
+.abrir { display: inline-block; margin-top: 1.8rem; padding: .75rem 1.4rem .65rem; background: var(--lapis); color: var(--mesa); font: 700 1.05rem/1.2 var(--maquina); text-decoration: none; }
+.abrir:hover { background: var(--tinta); color: var(--mesa); }
+/* o filme atravessa a tela, com os quadros alinhados à margem */
+.mesa .tira { padding-inline: var(--margem); }
+
+/* ══ SEÇÕES E FILTROS ═════════════════════════════════════════════════════ */
+.secao { padding: clamp(3.5rem, 8vw, 7rem) var(--margem) 0; }
+.secao-primeira { padding-top: clamp(1rem, 3vw, 2.5rem); }
+.secao-topo { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .6rem 3rem; margin-bottom: 1.2rem; }
+.secao-topo :is(h1, h2) { font-size: clamp(2.2rem, 4.6vw, 4.2rem); }
+.secao-topo p { font: 1rem/1.45 var(--maquina); color: var(--tinta-2); max-width: 44ch; }
+
+.filtros { display: flex; flex-wrap: wrap; gap: 0 1.3rem; margin-bottom: 1.4rem; }
+.filtros button { font: 1rem/1.2 var(--maquina); padding: .6rem 0; text-decoration: underline transparent 3px; text-underline-offset: .3em; }
+.filtros button:hover { text-decoration-color: var(--linha); }
+.filtros button[aria-pressed="true"] { font-weight: 700; text-decoration-color: var(--lapis); }
+.filtros small { font-size: .8rem; font-weight: 400; color: var(--tinta-2); }
+
+/* ══ FOLHA DE CONTATO ═════════════════════════════════════════════════════
+   Seis quadros por linha, como numa folha de 35mm. */
+.folha { background: var(--filme); padding: clamp(10px, 1.6vw, 24px); display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1.5rem clamp(8px, .9vw, 14px); }
+.folha .quadro { transition: opacity .25s; }
+.folha .apagado { opacity: .16; }
+.folha .apagado:is(:hover, :focus-visible) { opacity: 1; }
+
+/* ══ GALERIA ══════════════════════════════════════════════════════════════
+   Linhas justificadas: cada foto cresce na medida da sua proporção (--r),
+   então todas as da linha ficam com a mesma altura, sem corte. */
+.copias { display: flex; flex-wrap: wrap; gap: clamp(10px, 1.4vw, 20px); }
+.copias .copia { flex: var(--r) 1 calc(var(--r) * 290px); }
+/* a borda branca muda a proporção em poucos pixels: height 100% iguala as bordas */
+.copias img { width: 100%; height: 100%; object-fit: cover; }
+/* segura a última linha para as fotos finais não ficarem gigantes */
+.copias::after { content: ""; flex: 1000 1 0; }
+.sala-escura .copias { padding-inline: var(--margem); }
+.sala-escura .copias .copia { flex-basis: calc(var(--r) * 380px); }
+
+/* ══ TEXTOS ═══════════════════════════════════════════════════════════════ */
+.texto-topo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(1.5rem, 5vw, 5rem);
+  align-items: center;
+  padding: clamp(1rem, 3vw, 2.5rem) var(--margem) clamp(2.5rem, 5vw, 4.5rem);
+}
+.texto-topo.sem-foto { grid-template-columns: minmax(0, 60rem); }
+.texto-topo h1 { font-size: clamp(2.4rem, 5.2vw, 5rem); }
+.texto-topo .copia { width: fit-content; justify-self: end; }
+.texto-topo .copia img { width: auto; max-height: 74vh; }
+.texto-chamada { margin-top: 1.4rem; font-size: 1.3rem; line-height: 1.5; max-width: 36ch; }
+.texto-data { margin-top: 1.4rem; font: 1rem/1.4 var(--maquina); color: var(--tinta-2); }
+
+/* coluna de leitura: perto de 65 letras por linha */
+.corpo { max-width: 38rem; margin-inline: auto; padding-inline: 1.1rem; font-size: 1.2rem; line-height: 1.72; }
+.corpo p, .corpo ul, .corpo ol { margin-bottom: 1.35em; }
+.corpo :is(ul, ol) { padding-left: 1.3em; }
+.corpo :is(h1, h2, h3) { margin: 2.2em 0 .7em; line-height: 1.15; }
+.corpo :is(h1, h2) { font-size: 1.85rem; }
+.corpo h3 { font-size: 1.4rem; }
+.corpo > :first-child, .corpo section:first-child h2 { margin-top: 0; }
+.corpo a { color: var(--lapis); }
+.corpo blockquote { margin: 2em 0; font: 1.55rem/1.35 var(--titulo); }
+.corpo blockquote p:last-child { margin-bottom: 0; }
+.corpo hr { width: 5rem; margin: 3em auto; border: 0; border-top: 3px solid var(--lapis); border-radius: 3px; transform: rotate(-1.5deg); }
+
+.ficha { max-width: 38rem; margin: 3.5rem auto 0; padding-inline: 1.1rem; font: 1rem/1.55 var(--maquina); color: var(--tinta-2); }
+.ficha p + p { margin-top: .9rem; }
+.ficha-nota { font: italic 1.1rem/1.6 var(--texto); }
+.ficha-temas { display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; }
+
+.vizinhos { display: flex; justify-content: center; gap: clamp(.8rem, 3vw, 3rem); padding: clamp(3.5rem, 7vw, 6rem) var(--margem) 0; }
+.vizinhos > div { flex: 0 1 360px; min-width: 0; }
+.vizinhos p { font: 1rem/1.4 var(--maquina); margin-bottom: .5rem; color: var(--tinta-2); }
+
+/* ══ VISOR ════════════════════════════════════════════════════════════════ */
+.visor { width: 100vw; height: 100dvh; max-width: none; max-height: none; border: 0; background: #0c0a08; color: #f0eee8; }
+.visor[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+.visor img { width: 100%; height: 100%; object-fit: contain; padding: clamp(0px, 2vw, 28px); }
+.visor-barra { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .2rem 2rem; padding: .6rem var(--margem) 1rem; font: 1rem/1.4 var(--maquina); }
+.visor-barra a { margin-left: .8rem; color: #a3aaff; }
+.visor-botoes { display: flex; align-items: center; gap: .4rem; }
+.visor-botoes button { min-width: 44px; min-height: 44px; padding: 0 .6rem; }
+.visor-botoes button:hover { color: #a3aaff; }
+
+/* ══ TELAS MENORES ════════════════════════════════════════════════════════ */
+@media (max-width: 1000px) {
+  .folha { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 800px) {
+  .ampliacao, .texto-topo { grid-template-columns: minmax(0, 1fr); gap: 1.6rem; }
+  .ampliacao { min-height: 0; align-items: start; }
+  .ampliacao .copia, .texto-topo .copia { justify-self: start; }
+  .ampliacao .copia img { max-height: 52vh; }
+  /* a tira rola para o lado, com o próximo quadro aparecendo na borda */
+  .mesa .tira { grid-auto-columns: 40vw; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: var(--margem); }
+  .mesa .quadro { scroll-snap-align: start; }
+  .corpo { font-size: 1.15rem; }
+}
+@media (max-width: 640px) {
+  /* marca e menu cabem na mesma linha em telas a partir de ~360px */
+  .topo { column-gap: .8rem; padding-block: .5rem; }
+  .topo nav { gap: 1rem; }
+  /* temas numa linha só, que rola para o lado */
+  .filtros { flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; margin-inline: calc(var(--margem) * -1); padding-inline: var(--margem); scrollbar-width: none; }
+  .filtros::-webkit-scrollbar { display: none; }
+  .folha { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .copias .copia { flex-basis: calc(var(--r) * 180px); }
+}
+
+/* ══ MOVIMENTO ════════════════════════════════════════════════════════════
+   Troca suave entre páginas, só para quem não pediu menos movimento. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}

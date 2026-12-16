@@ -4,6 +4,7 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]      # todo push na main publica (inclusive o do sync do Substack)
+  pull_request:           # em PRs só testa o build, não publica
   workflow_dispatch:      # permite rodar manualmente pelo GitHub UI
 
 permissions:
@@ -12,8 +13,9 @@ permissions:
   id-token: write
 
 # se dois deploys coincidirem, o mais antigo é cancelado
+# (o teste de um PR fica em outro grupo e nunca cancela um deploy)
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -25,7 +27,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
           cache: npm
 
       - run: npm ci
@@ -33,11 +35,13 @@ jobs:
       - run: npm run build
 
       - uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'pull_request'
         with:
           path: _site
 
   # 2) publica o artefato no GitHub Pages
   deploy:
+    if: github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
     environment:

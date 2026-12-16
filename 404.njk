@@ -1,0 +1,12 @@
+---
+permalink: /404.html
+---
+{# Página de endereço não encontrado (o GitHub Pages usa /404.html sozinho) #}
+{% extends "base.njk" %}
+{% set tituloPagina = "página não encontrada" %}
+{% block conteudo %}
+<section class="texto-topo sem-foto"><div>
+  <h1>Este quadro queimou</h1>
+  <p class="texto-chamada">O endereço não existe ou o texto saiu do ar. Os outros estão na <a href="{{ '/#contato' | url }}">folha de contato</a>.</p>
+</div></section>
+{% endblock %}

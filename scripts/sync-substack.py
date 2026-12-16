@@ -12,11 +12,13 @@ Fluxo, para cada post do feed:
   4. converte o HTML do post em markdown
   5. grava o .md com o front matter que os layouts do site esperam
 
-Uso: npm run sync — scripts/sync-local.sh prepara o ambiente Python, roda este
+Uso: npm run sync (manual) ou o agendamento diário de scripts/agendar-sync.sh.
+scripts/sync-local.sh prepara o ambiente Python, roda este
 script e faz commit e push dos posts novos.
 """
 
 import html
+import json
 import os
 import re
 import sys
@@ -27,7 +29,7 @@ from datetime import datetime, timezone
 import feedparser
 import html2text
 import requests
-from PIL import Image
+from PIL import Image, ImageOps
 from io import BytesIO
 
 # ── Configuração ────────────────────────────────────────────────────────────
@@ -86,18 +88,22 @@ def article_exists(slug: str) -> bool:
 
 def fetch_image(url: str, dest: Path) -> bool:
     """Baixa a imagem, reduz para MAX_WIDTH e salva como JPEG. False se falhar."""
+    # o feed aponta para uma miniatura (w_256 no endereço): pede a versão grande,
+    # senão a capa chega borrada no site
+    url = re.sub(r"(substackcdn\.com/image/fetch/[^/]*?)\bw_\d+", rf"\g<1>w_{MAX_WIDTH}", url)
     try:
         resp = requests.get(url, timeout=30)
         resp.raise_for_status()
         # convert("RGB"): JPEG não aceita transparência (PNG/WebP com alpha)
-        img = Image.open(BytesIO(resp.content)).convert("RGB")
+        # exif_transpose: aplica a rotação da câmera, que se perde ao salvar sem EXIF
+        img = ImageOps.exif_transpose(Image.open(BytesIO(resp.content))).convert("RGB")
         if img.width > MAX_WIDTH:
             ratio = MAX_WIDTH / img.width
             img = img.resize((MAX_WIDTH, int(img.height * ratio)), Image.LANCZOS)
         img.save(dest, "JPEG", quality=JPEG_QUALITY, optimize=True)
         return True
     except Exception as e:
-        # sem capa o post ainda é importado; a home usa um degradê no lugar
+        # sem capa o post ainda é importado; o site mostra a primeira frase no lugar
         print(f"  aviso: falha ao baixar imagem {url}: {e}")
         return False
 
@@ -170,9 +176,10 @@ def build_front_matter(slug: str, entry, hero_image: str) -> str:
     else:
         date_str = datetime.now(timezone.utc).strftime("%Y-%m-%d")
 
-    # aspas duplas escapadas para não quebrar o YAML
-    title = html.unescape(entry.get("title", slug)).replace('"', '\\"')
-    lead  = extract_lead(entry).replace('"', '\\"')
+    # json.dumps: devolve o texto já entre aspas e com aspas e barras escapadas,
+    # num formato que o YAML também entende
+    title = json.dumps(html.unescape(entry.get("title", slug)), ensure_ascii=False)
+    lead  = json.dumps(extract_lead(entry), ensure_ascii=False)
     link  = entry.get("link", "")
 
     hero_line = f'"/img/{slug}.jpg"' if hero_image else '""'
@@ -180,10 +187,10 @@ def build_front_matter(slug: str, entry, hero_image: str) -> str:
     return textwrap.dedent(f"""\
         ---
         draft: false
-        title: "{title}"
+        title: {title}
         date: {date_str}
         type: leitura
-        lead: "{lead}"
+        lead: {lead}
         substack_url: "{link}"
         location: ""
         hero_image: {hero_line}
@@ -198,7 +205,10 @@ def build_front_matter(slug: str, entry, hero_image: str) -> str:
 
 
 def sync():
-    """Importa todos os posts do feed que ainda não existem em articles/."""
+    """Importa todos os posts do feed que ainda não existem em articles/.
+
+    Devolve quantos posts deram erro.
+    """
     ARTICLES_DIR.mkdir(exist_ok=True)
     IMG_DIR.mkdir(exist_ok=True)
 
@@ -213,6 +223,7 @@ def sync():
     print(f"Posts no feed: {len(entries)}")
 
     new_count = 0
+    errors = 0
     for entry in entries:
         try:
             link = entry.get("link", "")
@@ -254,12 +265,14 @@ def sync():
         except Exception as e:
             # um post com problema não interrompe a importação dos demais
             print(f"  erro processando entry: {e}")
+            errors += 1
             continue
 
-    print(f"\nPronto: {new_count} novo(s) post(s).")
-    return new_count
+    print(f"\nPronto: {new_count} novo(s) post(s), {errors} com erro.")
+    return errors
 
 
 if __name__ == "__main__":
-    sync()
-    sys.exit(0)
+    # saída 0 = tudo certo; 1 = feed ilegível (ver fetch_feed); 2 = algum post falhou,
+    # mas os outros foram importados e podem ser publicados
+    sys.exit(2 if sync() else 0)

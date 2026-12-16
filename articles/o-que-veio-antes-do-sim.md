@@ -46,7 +46,7 @@ Não era um convite pra um passeio.
 Era uma promessa de viver.  
 E assim a promessa foi feita. Juntos!
 
-![](https://substack-post-media.s3.amazonaws.com/public/images/23b911cf-9fbb-45c9-91a4-385d1dfcf714_1536x1749.jpeg)
+![](/img/o-que-veio-antes-do-sim.jpg)
 
 ##   
   
@@ -113,7 +113,7 @@ E seu portfólio impecável não deixou dúvidas.
 
 O plano começou a ganhar corpo.
 
-![](https://substack-post-media.s3.amazonaws.com/public/images/a1165af4-c15c-49a1-863e-b12fcf82d2f0_1776x1184.jpeg)
+![](/img/o-que-veio-antes-do-sim/01.jpg)
 
 ## Plano por água abaixo?
 
@@ -137,7 +137,7 @@ onde a gente queria morar,
 reconstruir,  
 viver.
 
-![](https://substack-post-media.s3.amazonaws.com/public/images/5cba9128-cde8-4183-86ad-e9cd7e0c794d_768x1024.jpeg)
+![](/img/o-que-veio-antes-do-sim/02.jpg)
 
 ## De volta às celebrações
 
@@ -177,9 +177,9 @@ Tudo perfeito para aquele momento.
 
 Ainda tivemos a formatura do meu amor para celebrar em Fevereiro   
 
-![](https://substack-post-media.s3.amazonaws.com/public/images/8bef4a3d-9d30-4a58-8fc4-0bbffff1a41b_768x1024.jpeg)![](https://substack-post-media.s3.amazonaws.com/public/images/98c4f7ed-24a1-40b7-ac09-d3a995f31c6f_1563x2010.jpeg)
+![](/img/o-que-veio-antes-do-sim/03.jpg)![](/img/o-que-veio-antes-do-sim/04.jpg)
 
-![](https://substack-post-media.s3.amazonaws.com/public/images/2c12af55-c2c7-41a0-9f34-2a95370550c3_1024x768.jpeg)![](https://substack-post-media.s3.amazonaws.com/public/images/f09d8627-36e4-4d71-8c68-a1bebe5be1c2_4032x3024.heic)
+![](/img/o-que-veio-antes-do-sim/05.jpg)![](/img/o-que-veio-antes-do-sim/06.jpg)
 
 ## E começa 2025
 
@@ -221,9 +221,9 @@ E desenhos feitos pela minha irmã e minha cunhada.
 Foram chegando aos poucos, um a um, no tempo de cada um.  
 Como tudo que é feito com amor.  
 
-![](https://substack-post-media.s3.amazonaws.com/public/images/190ca4af-5f6a-4274-928e-125276333993_1086x724.jpeg)![](https://substack-post-media.s3.amazonaws.com/public/images/f387a8de-851a-427b-9673-7056673c0f4a_1086x724.jpeg)![](https://substack-post-media.s3.amazonaws.com/public/images/f01d8c10-f91e-47c8-8105-27bcdbb4413d_1086x724.jpeg)
+![](/img/o-que-veio-antes-do-sim/07.jpg)![](/img/o-que-veio-antes-do-sim/08.jpg)![](/img/o-que-veio-antes-do-sim/09.jpg)
 
-![](https://substack-post-media.s3.amazonaws.com/public/images/f79970c3-8ad5-4ba4-b151-01e88dd8e66d_1086x724.jpeg)![](https://substack-post-media.s3.amazonaws.com/public/images/94db6b54-a52c-4a24-948f-74d8749d5e1c_724x1086.jpeg)
+![](/img/o-que-veio-antes-do-sim/10.jpg)![](/img/o-que-veio-antes-do-sim/11.jpg)
 
 * * *
 

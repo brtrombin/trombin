@@ -4,7 +4,7 @@ title: "Entre Enchentes e Silêncios: Meu Estudo sobre Amizade"
 date: 2025-06-22
 type: leitura
 lead: "Quando a filosofia encontra o corpo molhado, o afeto vira um abrigo."
-substack_url: "https://naocabe.substack.com/p/entre-enchentes-e-silencios-meu-estudo-sobre-amizade"
+substack_url: "https://naocabe.substack.com/p/entre-enchentes-e-silencios-meu-inicio"
 location: ""
 hero_image: "/img/entre-enchentes-e-silencios-meu-estudo-sobre-amizade.jpg"
 camera: ""

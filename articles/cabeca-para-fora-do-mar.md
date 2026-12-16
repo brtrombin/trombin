@@ -4,7 +4,7 @@ title: "Cabeça para fora do mar"
 date: 2025-01-01 # DATA INCERTA
 type: leitura
 lead: "Tenho escrito muito. Mas quase nada do que me dá prazer."
-substack_url: "https://naocabe.substack.com/p/cabeca-para-fora-do-mar"
+substack_url: ""
 location: ""
 hero_image: "/img/cabeca-para-fora-do-mar.jpg"
 camera: ""

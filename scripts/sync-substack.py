@@ -108,30 +108,37 @@ def fetch_image(url: str, dest: Path) -> bool:
         return False
 
 
-def get_enclosure_url(entry) -> str:
+def image_id(url: str) -> str:
+    """Identificador da imagem no Substack (o mesmo em qualquer tamanho ou formato)."""
+    match = re.search(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}", url)
+    return match.group(0) if match else url
+
+
+def get_cover_url(entry, channel_image: str) -> str:
     """Encontra a URL da imagem de capa do post, ou "" se não houver.
 
     Tenta, nesta ordem: enclosure do RSS, media:thumbnail e, por fim,
     a primeira <img> do corpo do post.
-    """
-    if hasattr(entry, "enclosures") and entry.enclosures:
-        enc = entry.enclosures[0]
-        if enc.get("type", "").startswith("image/"):
-            return enc.get("href", "")
 
-    if hasattr(entry, "media_thumbnail") and entry.media_thumbnail:
-        return entry.media_thumbnail[0].get("url", "")
+    channel_image é o avatar do Substack: o feed o coloca como enclosure nos
+    posts que não têm foto, e ele não pode virar capa do texto.
+    """
+    candidates = [
+        enc.get("href", "") for enc in entry.get("enclosures", [])
+        if enc.get("type", "").startswith("image/")
+    ]
+    candidates += [thumb.get("url", "") for thumb in entry.get("media_thumbnail", [])]
 
     content = ""
     if hasattr(entry, "content") and entry.content:
         content = entry.content[0].get("value", "")
     elif hasattr(entry, "summary"):
         content = entry.summary or ""
+    candidates += re.findall(r'<img[^>]+src=["\']([^"\']+)["\']', content)
 
-    match = re.search(r'<img[^>]+src=["\']([^"\']+)["\']', content)
-    if match:
-        return match.group(1)
-
+    for url in candidates:
+        if url and image_id(url) != image_id(channel_image):
+            return html.unescape(url)
     return ""
 
 
@@ -220,6 +227,7 @@ def sync():
         print(f"aviso: problema no feed: {feed.bozo_exception}")
 
     entries = feed.entries
+    channel_image = feed.feed.get("image", {}).get("href", "")
     print(f"Posts no feed: {len(entries)}")
 
     new_count = 0
@@ -238,8 +246,8 @@ def sync():
 
             print(f"  [new]  {slug}")
 
-            # capa: se o download falhar, hero_image fica vazio
-            img_url = get_enclosure_url(entry)
+            # capa: sem foto no post, ou se o download falhar, hero_image fica vazio
+            img_url = get_cover_url(entry, channel_image)
             hero_image = ""
             if img_url:
                 dest_img = IMG_DIR / f"{slug}.jpg"
